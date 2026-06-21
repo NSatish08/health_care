@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Health & Nutrition Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-50 min-h-screen flex items-center justify-center">
+    <div class="bg-white p-8 rounded-xl shadow-lg max-w-md w-full">
+      <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-bold text-green-600">Nutrition Lab 2026</h1>
+        <a href="/logout" class="text-sm text-red-600">Logout</a>
+      </div>
+      <div class="space-y-4">
+        <input
+          type="number"
+          id="age"
+          placeholder="Age"
+          class="w-full p-2 border rounded"
+        />
+        <input
+          type="number"
+          id="weight"
+          placeholder="Weight (kg)"
+          class="w-full p-2 border rounded"
+        />
+        <input
+          type="number"
+          id="height"
+          placeholder="Height (cm)"
+          class="w-full p-2 border rounded"
+        />
+        <select id="gender" class="w-full p-2 border rounded">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+        <button
+          onclick="getHealthPlan()"
+          class="w-full bg-green-500 text-white p-3 rounded font-bold hover:bg-green-600"
+        >
+          Generate My Plan
+        </button>
+      </div>
+
+      <div id="result" class="mt-6 p-4 bg-green-50 rounded-lg hidden">
+        <h3 class="font-bold text-gray-700">Your Daily Targets:</h3>
+        <p id="calories" class="text-lg text-green-700 font-semibold"></p>
+        <p id="protein" class="text-lg text-blue-700 font-semibold"></p>
+      </div>
+    </div>
+
+    <script>
+      async function getHealthPlan() {
+        const data = {
+          age: document.getElementById("age").value,
+          weight: document.getElementById("weight").value,
+          height: document.getElementById("height").value,
+          gender: document.getElementById("gender").value,
+        };
+
+        const response = await fetch("/api/nutrition/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        if (response.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+
+        const result = await response.json();
+
+        document.getElementById("result").classList.remove("hidden");
+        document.getElementById("calories").innerText =
+          `🔥 ${result.dailyCalories} kcal`;
+        document.getElementById("protein").innerText =
+          `🥩 ${result.proteinGrams}g Protein`;
+      }
+    </script>
+  </body>
+</html>
